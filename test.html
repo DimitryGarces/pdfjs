@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Test páginas PDF</title>
+</head>
+<body>
+  <h3>Test de número de páginas</h3>
+  <p id="info">Cargando...</p>
+
+  <!-- PDF.js desde CDNJS, versión 2.6.347 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
+  <script>
+    var pdfjsLib = window['pdfjs-dist/build/pdf'];
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.worker.min.js';
+
+    // Usa tu PDF exacto del servidor:
+    var pdfUrl = '/asuntos/recep_presidencia-18-11-2025-23-41-03-691d040f.pdf';
+
+    var info = document.getElementById('info');
+
+    pdfjsLib.getDocument(pdfUrl).promise.then(function(pdf) {
+      info.textContent = 'PDF cargado. Número de páginas detectadas: ' + pdf.numPages;
+      alert('PDF tiene ' + pdf.numPages + ' páginas (según PDF.js)');
+    }).catch(function(err) {
+      console.error(err);
+      info.textContent = 'Error cargando PDF: ' + err.message;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Visor PDF simple (todas las páginas)</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f2f2f2;
+    }
+
+    .contenedor-pdf {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      box-sizing: border-box;
+      padding: 5px;
+    }
+
+    #pages {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    canvas {
+      background: white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto 10px auto;
+    }
+  </style>
+</head>
+<body>
+
+<div class="contenedor-pdf">
+  <!-- Contenedor donde se colocarán TODAS las páginas -->
+  <div id="pages"></div>
+</div>
+
+<!-- PDF.js desde CDNJS, versión 2.6.347 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
+<script>
+  var pdfjsLib = window['pdfjs-dist/build/pdf'];
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.worker.min.js';
+
+  // PDF desde ?file= o el tuyo por defecto
+  var params = new URLSearchParams(window.location.search);
+  var pdfUrl = params.get('file') ||
+    '/asuntos/recep_presidencia-18-11-2025-23-41-03-691d040f.pdf';
+
+  var pagesContainer = document.getElementById('pages');
+
+  pdfjsLib.getDocument(pdfUrl).promise.then(function (pdf) {
+    var numPages = pdf.numPages;
+    console.log('Páginas detectadas:', numPages);
+
+    // Recorremos TODAS las páginas
+    for (var pageNumber = 1; pageNumber <= numPages; pageNumber++) {
+
+      // IIFE para “capturar” pageNumber en cada vuelta (ES5 friendly)
+      (function(pageNum) {
+        pdf.getPage(pageNum).then(function (page) {
+          var scale = 1.1; // zoom
+          var viewport = page.getViewport({ scale: scale });
+
+          // Crear un canvas por página
+          var canvas = document.createElement('canvas');
+          var context = canvas.getContext('2d');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+
+          // Agregar el canvas al contenedor
+          pagesContainer.appendChild(canvas);
+
+          var renderContext = {
+            canvasContext: context,
+            viewport: viewport
+          };
+
+          page.render(renderContext);
+        });
+      })(pageNumber);
+
+    }
+  }).catch(function (reason) {
+    console.error(reason);
+    alert('No se pudo cargar el PDF');
+  });
+</script>
+
+</body>
+</html>
